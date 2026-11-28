@@ -6,48 +6,85 @@
 <title>Sauti Yangu AI</title>
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:white;text-align:center}
-header{padding:60px 20px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
-h1{font-size:42px;margin:0}
-p{font-size:18px;opacity:.9}
-.btn{display:inline-block;margin:10px;padding:15px 25px;border-radius:30px;text-decoration:none;font-weight:bold}
-.green{background:#22c55e;color:white}
-.white{background:white;color:#111}
-.box{background:white;color:#111;margin:20px;padding:20px;border-radius:15px;text-align:left}
-input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
-button{width:100%;padding:15px;background:#7c3aed;color:white;border:none;border-radius:10px;font-size:18px}
+header{padding:40px 20px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+h1{font-size:32px;margin:0}
+.box{background:white;color:#111;margin:15px;padding:20px;border-radius:15px;text-align:left}
+.dark{background:#1e293b;color:white;margin:15px;padding:20px;border-radius:15px}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:15px;background:#7c3aed;color:white;border:none;border-radius:10px;font-size:17px;margin:5px 0}
+.red{background:#ef4444}.green{background:#22c55e}.blue{background:#06b6d4}
+audio{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
-<h1>🎙️ Sauti Yangu AI</h1>
-<p>Badilisha Sauti Yako Kuwa Pesa. Jifunze AI Voice.</p>
-<a class="btn green" href="https://wa.me/254700000000">Jiunge WhatsApp</a>
-<a class="btn white" href="#jiunge">Jisajili Sasa</a>
+<h1>🎙️ SAUTI YANGU AI</h1>
+<p>Studio yako binafsi ya AI Voice</p>
 </header>
 
-<div class="box">
-<h2>🎧 Sikiliza Sampuli</h2>
-<p>▶️ Sauti ya Tangazo - "Karibu Sauti Yangu AI..."</p>
-<p>▶️ Sauti ya Hadithi - "Hapo zamani za kale..."</p>
-<p>▶️ Sauti ya Kimasomo - "Leo tutajifunza..."</p>
+<div class="dark">
+<h2>📂 PAKIA SAUTI YAKO</h2>
+<input type="file" id="pakia" accept="audio/*" onchange="sikiliza(this)">
+<p id="jinaFaili">Hakuna sauti iliyochaguliwa</p>
+<audio id="player1" controls style="display:none"></audio>
+</div>
+
+<div class="dark">
+<h2>🎤 REKODI SAUTI YAKO HAPA</h2>
+<button class="red" onclick="anza()">🔴 Anza Kurekodi</button>
+<button class="blue" onclick="simamisha()">⏹️ Simamisha</button>
+<p id="status">Uko tayari kurekodi...</p>
+<audio id="player2" controls style="display:none"></audio>
+<button class="green" onclick="tumaWhatsApp()">📩 Tuma Sauti Kwa WhatsApp</button>
 </div>
 
 <div class="box">
-<h2>💰 Bei</h2>
-<p><b>Kozi Kamili:</b> Ksh 1,500 (Badala ya 3,500)</p>
+<h2>💰 Bei - Kozi Kamili: Ksh 1,500</h2>
 <p>✅ Video 20+ ✅ Sampuli 50 ✅ Cheti ✅ Kundi la WhatsApp</p>
 </div>
 
-<div class="box" id="jiunge">
+<div class="box">
 <h2>📝 Jisajili Sasa</h2>
-<form>
-<input placeholder="Jina lako kamili" required>
-<input placeholder="Namba ya WhatsApp" required>
-<select><option>Chagua Kozi</option><option>Voice Over</option><option>AI Content</option><option>Vyote</option></select>
-<button type="submit">Tuma Maombi Yangu</button>
-</form>
-<p style="text-align:center">Lipa kwa M-Pesa: <b>0700 000 000</b></p>
+<input id="jina" placeholder="Jina lako kamili">
+<input id="namba" placeholder="Namba ya WhatsApp">
+<select id="kozi"><option>Voice Over</option><option>AI Content</option><option>Vyote</option></select>
+<button onclick="tuma()">Tuma Maombi Yangu</button>
+<p style="text-align:center">Lipa M-Pesa: <b>0700 000 000</b></p>
 </div>
 <p>© 2026 Sauti Yangu AI - Felix Mulela</p>
+
+<script>
+let rec, chunks=[];
+function sikiliza(el){
+let f=el.files[0];
+document.getElementById('jinaFaili').innerText="Umechagua: "+f.name;
+let p=document.getElementById('player1');
+p.style.display="block"; p.src=URL.createObjectURL(f);
+}
+async function anza(){
+let s=await navigator.mediaDevices.getUserMedia({audio:true});
+rec=new MediaRecorder(s); chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{
+let blob=new Blob(chunks,{type:'audio/webm'});
+let p=document.getElementById('player2');
+p.style.display="block"; p.src=URL.createObjectURL(blob);
+document.getElementById('status').innerText="✅ Umemaliza! Sikiliza hapa chini.";
+};
+rec.start();
+document.getElementById('status').innerText="🔴 Inarekodi... ongea sasa!";
+}
+function simamisha(){ if(rec) rec.stop(); }
+function tuma(){
+var j=document.getElementById('jina').value;
+var n=document.getElementById('namba').value;
+var k=document.getElementById('kozi').value;
+var msg="Habari Sauti Yangu AI! Naitwa "+j+" Namba "+n+" Nataka kozi: "+k;
+window.open("https://wa.me/254700000000?text="+encodeURIComponent(msg));
+}
+function tumaWhatsApp(){
+window.open("https://wa.me/254700000000?text="+encodeURIComponent("Habari! Nimerekodi sauti yangu Sauti Yangu AI, nataka uitumie."));
+}
+</script>
 </body>
-                        </html>
+</html>
